@@ -1,0 +1,112 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FlashCote.Bureau.App"
+             RequestedThemeVariant="Dark">
+    <!-- Toujours sombre, quel que soit le réglage de Windows. -->
+
+    <!--
+        Palette inspirée de Discord. Les ressources de l'application passent avant celles du thème :
+        chaque clé ci-dessous remplace la couleur de même nom du thème Fluent2.
+    -->
+    <Application.Resources>
+        <!-- Gris de fond, du plus clair (zones de saisie survolées) au plus sombre (fond de fenêtre) -->
+        <Color x:Key="CouleurFond">#313338</Color>
+        <Color x:Key="CouleurFondSecondaire">#2B2D31</Color>
+        <Color x:Key="CouleurFondTertiaire">#1E1F22</Color>
+        <Color x:Key="CouleurSurface">#383A40</Color>
+        <Color x:Key="CouleurSurfaceSurvol">#404249</Color>
+        <Color x:Key="CouleurSurfacePressee">#4E5058</Color>
+        <Color x:Key="CouleurBordure">#3F4147</Color>
+        <Color x:Key="CouleurTexte">#DBDEE1</Color>
+        <Color x:Key="CouleurTexteSecondaire">#B5BAC1</Color>
+        <Color x:Key="CouleurTexteDiscret">#949BA4</Color>
+        <Color x:Key="CouleurAccent">#5865F2</Color>
+        <Color x:Key="CouleurAccentSurvol">#4752C4</Color>
+        <Color x:Key="CouleurAccentPresse">#3C45A5</Color>
+
+        <!-- Accent -->
+        <StaticResource x:Key="SystemAccentColor" ResourceKey="CouleurAccent" />
+        <StaticResource x:Key="SystemAccentColorDark1" ResourceKey="CouleurAccentSurvol" />
+        <StaticResource x:Key="SystemAccentColorDark2" ResourceKey="CouleurAccentPresse" />
+        <StaticResource x:Key="SystemAccentColorLight1" ResourceKey="CouleurAccent" />
+        <StaticResource x:Key="SystemAccentColorLight2" ResourceKey="CouleurAccent" />
+        <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="{StaticResource CouleurAccent}" />
+        <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="{StaticResource CouleurAccentSurvol}" />
+        <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="{StaticResource CouleurAccentPresse}" />
+        <SolidColorBrush x:Key="AccentFillColorSelectedTextBackgroundBrush" Color="{StaticResource CouleurAccent}" />
+        <!-- Texte blanc sur les boutons bleus : la couleur et le pinceau, le thème utilisant les deux selon les commandes -->
+        <Color x:Key="TextOnAccentFillColorPrimary">#FFFFFF</Color>
+        <Color x:Key="TextOnAccentFillColorSecondary">#E6E8FF</Color>
+        <Color x:Key="TextOnAccentFillColorDisabled">#A0A4B0</Color>
+        <StaticResource x:Key="AccentFillColorDefault" ResourceKey="CouleurAccent" />
+        <StaticResource x:Key="AccentFillColorSecondary" ResourceKey="CouleurAccentSurvol" />
+        <StaticResource x:Key="AccentFillColorTertiary" ResourceKey="CouleurAccentPresse" />
+        <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#E6E8FF" />
+
+        <!-- Fonds -->
+        <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="{StaticResource CouleurFond}" />
+        <SolidColorBrush x:Key="SolidBackgroundFillColorBaseAltBrush" Color="{StaticResource CouleurFondTertiaire}" />
+        <SolidColorBrush x:Key="SolidBackgroundFillColorSecondaryBrush" Color="{StaticResource CouleurFondSecondaire}" />
+        <SolidColorBrush x:Key="SolidBackgroundFillColorTertiaryBrush" Color="{StaticResource CouleurFond}" />
+        <SolidColorBrush x:Key="SolidBackgroundFillColorQuarternaryBrush" Color="{StaticResource CouleurSurface}" />
+        <SolidColorBrush x:Key="LayerFillColorDefaultBrush" Color="{StaticResource CouleurFondSecondaire}" />
+        <SolidColorBrush x:Key="LayerFillColorAltBrush" Color="{StaticResource CouleurFondSecondaire}" />
+        <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="{StaticResource CouleurFondSecondaire}" />
+        <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="{StaticResource CouleurFondTertiaire}" />
+
+        <!-- Commandes : boutons, zones de saisie, listes déroulantes -->
+        <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="{StaticResource CouleurSurface}" />
+        <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="{StaticResource CouleurSurfaceSurvol}" />
+        <SolidColorBrush x:Key="ControlFillColorTertiaryBrush" Color="{StaticResource CouleurSurfacePressee}" />
+        <SolidColorBrush x:Key="ControlFillColorInputActiveBrush" Color="{StaticResource CouleurFondTertiaire}" />
+        <SolidColorBrush x:Key="ControlFillColorDisabledBrush" Color="#2E3035" />
+        <SolidColorBrush x:Key="ControlSolidFillColorDefaultBrush" Color="{StaticResource CouleurSurface}" />
+        <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="{StaticResource CouleurSurfaceSurvol}" />
+        <SolidColorBrush x:Key="SubtleFillColorTertiaryBrush" Color="{StaticResource CouleurSurfacePressee}" />
+        <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="{StaticResource CouleurBordure}" />
+        <SolidColorBrush x:Key="ControlStrokeColorSecondaryBrush" Color="{StaticResource CouleurBordure}" />
+        <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="{StaticResource CouleurBordure}" />
+        <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="{StaticResource CouleurBordure}" />
+
+        <!-- Texte -->
+        <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="{StaticResource CouleurTexte}" />
+        <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="{StaticResource CouleurTexteSecondaire}" />
+        <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="{StaticResource CouleurTexteDiscret}" />
+        <SolidColorBrush x:Key="TextFillColorDisabledBrush" Color="#6D6F78" />
+
+        <!-- Couleurs de l'application : avertissement et validation, lisibles sur fond sombre -->
+        <SolidColorBrush x:Key="PinceauAvertissement" Color="#F0B232" />
+        <SolidColorBrush x:Key="PinceauSucces" Color="#23A55A" />
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+
+        <!-- Fond des fenêtres : le gris principal de Discord -->
+        <Style Selector="Window">
+            <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorBaseBrush}" />
+        </Style>
+
+        <!--
+            Boutons principaux : bleu Discord et texte blanc. Le thème sombre écrit en noir sur l'accent
+            et ne lit pas les ressources de l'application pour cela : on pose les couleurs sur le modèle.
+        -->
+        <Style Selector="Button.accent /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource CouleurAccent}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource CouleurAccentSurvol}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource CouleurAccentPresse}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.accent:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#3B3F70" />
+            <Setter Property="Foreground" Value="#A0A4B0" />
+        </Style>
+    </Application.Styles>
+</Application>

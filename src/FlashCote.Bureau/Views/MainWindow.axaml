@@ -1,0 +1,544 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:FlashCote.Bureau.ViewModels"
+        xmlns:services="using:FlashCote.Bureau.Services"
+        xmlns:views="using:FlashCote.Bureau.Views"
+        xmlns:catalogue="using:FlashCote.Coeur.Catalogue"
+        xmlns:ebay="using:FlashCote.Coeur.Ebay"
+        xmlns:sys="using:System"
+        x:Class="FlashCote.Bureau.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/flashcote.ico"
+        Width="1280" Height="860" MinWidth="980" MinHeight="600"
+        Title="FlashCote">
+
+    <Window.Styles>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,18,0,8" />
+        </Style>
+        <Style Selector="TextBlock.etiquette">
+            <Setter Property="Opacity" Value="0.7" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <Style Selector="TextBlock.aide">
+            <Setter Property="Opacity" Value="0.7" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <!-- Dossier survolé pendant un glisser-déposer -->
+        <Style Selector="ListBoxItem.cible">
+            <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </Window.Styles>
+
+    <Panel>
+    <!-- Écran de connexion : remplace toute l'application tant que l'accès n'est pas accordé -->
+    <views:ConnexionView DataContext="{Binding PanneauConnexion}"
+                         IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).PanneauConnexion, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+    <DockPanel IsVisible="{Binding PanneauConnexion, Converter={x:Static ObjectConverters.IsNull}}">
+        <!-- Barre d'état : résultat de la dernière action -->
+        <Border DockPanel.Dock="Bottom" Padding="12,8" BorderThickness="0,1,0,0" BorderBrush="#33808080">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding EtatEnregistrement}" Opacity="0.7" FontSize="12"
+                           VerticalAlignment="Center" Margin="12,0,0,0" />
+                <ProgressBar DockPanel.Dock="Right" IsIndeterminate="True" Width="120" Margin="12,0,0,0"
+                             IsVisible="{Binding EstOccupe}" />
+                <TextBlock Text="{Binding Message}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="340,*">
+            <!-- Liste des cartes -->
+            <Border Grid.Column="0" BorderThickness="0,0,1,0" BorderBrush="#33808080" Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}">
+                <DockPanel Margin="12">
+                    <!-- Sections : un type de carte à la fois -->
+                    <ListBox DockPanel.Dock="Top" ItemsSource="{Binding Jeux}" SelectedItem="{Binding JeuCourant}"
+                             Background="Transparent" Margin="0,0,0,10">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <!-- Deux par ligne : quatre sections ne tiennent pas sur une seule -->
+                                <UniformGrid Columns="2" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Converter={x:Static services:ConvertisseurLibelle.Instance}}"
+                                           FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Dossiers de la section -->
+                    <TextBlock DockPanel.Dock="Top" Classes="etiquette" Text="Dossiers" />
+                    <!-- Cible du glisser-déposer : une carte déposée sur un dossier y est rangée (MainWindow.axaml.cs) -->
+                    <ListBox x:Name="ListeDossiers" DockPanel.Dock="Top" ItemsSource="{Binding Dossiers}" SelectedItem="{Binding DossierCourant}"
+                             MaxHeight="180" DragDrop.AllowDrop="True">
+                        <!-- Sans recyclage des lignes, pour la même raison que la liste des cartes -->
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DossierViewModel">
+                                <TextBlock Text="{Binding Affichage}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBox DockPanel.Dock="Top" Text="{Binding NomDossier}" PlaceholderText="Nom du dossier" Margin="0,8,0,0" />
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,6,0,14">
+                        <Button Content="Créer" Command="{Binding CreerDossierCommand}" />
+                        <Button Content="Renommer" Command="{Binding RenommerDossierCommand}" IsEnabled="{Binding DossierReelSelectionne}" />
+                        <Button Content="Supprimer" Command="{Binding SupprimerDossierCommand}" IsEnabled="{Binding DossierReelSelectionne}" />
+                    </StackPanel>
+
+                    <TextBlock DockPanel.Dock="Top" Classes="etiquette" Text="{Binding TitreListe}" />
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+                        <Button Content="{Binding BoutonNouveau}" Classes="accent" Command="{Binding NouvelleCarteCommand}" />
+                        <Button Content="{Binding BoutonSupprimer}" Command="{Binding SupprimerCommand}"
+                                IsEnabled="{Binding Selection, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <Button DockPanel.Dock="Top" Content="Nouveau produit scellé" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" Margin="0,0,0,8" Command="{Binding NouveauProduitScelleCommand}" IsVisible="{Binding !SectionPieces}"
+                            ToolTip.Tip="Booster, display, Elite Trainer Box, coffret, tin, deck… neuf sous emballage d'origine" />
+
+                    <!-- Traitement par lot : un dossier de photos devient des cartes complètes, sans intervention -->
+                    <Button DockPanel.Dock="Top" Content="Traiter un dossier de photos" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" Command="{Binding TraiterDossierCommand}"
+                            IsEnabled="{Binding !EstOccupe}"
+                            ToolTip.Tip="Crée une carte par photo du dossier choisi, dans la section et le dossier affichés : lecture par l'IA, catalogue, version, prix et annonce. Les photos traitées sont rangées dans un sous-dossier « Traitées »." />
+                    <CheckBox DockPanel.Dock="Top" Content="{Binding TexteRectoVerso}" IsChecked="{Binding RectoVerso}"
+                              IsEnabled="{Binding !LotEnCours}" Margin="0,2,0,0" />
+                    <Button DockPanel.Dock="Top" Content="Arrêter le traitement" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" Margin="0,0,0,8" Command="{Binding ArreterLotCommand}"
+                            IsVisible="{Binding LotEnCours}" />
+                    <!-- Compte connecté : absent tant qu'aucun serveur de comptes n'est configuré -->
+                    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" IsVisible="{Binding CompteExige}">
+                        <Button DockPanel.Dock="Right" Content="Se déconnecter" Margin="8,0,0,0"
+                                Command="{Binding SeDeconnecterCommand}" />
+                        <TextBlock Text="{Binding CompteAffiche}" Classes="aide" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <Button DockPanel.Dock="Bottom" Content="Réglages" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" Margin="0,8,0,0" Command="{Binding OuvrirReglagesCommand}" />
+                    <Button DockPanel.Dock="Bottom" Content="Exporter les nouvelles annonces (eBay)" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" Margin="0,12,0,0" Command="{Binding ExporterEbayCommand}" />
+                    <!-- Plusieurs articles se sélectionnent avec Ctrl ou Maj, puis se glissent ensemble vers un dossier -->
+                    <ListBox x:Name="ListeCartes" ItemsSource="{Binding Articles}" SelectedItem="{Binding Selection}" SelectionMode="Multiple"
+                             ToolTip.Tip="Glissez une carte, ou plusieurs sélectionnées avec Ctrl ou Maj, sur un dossier pour l'y ranger.">
+                        <!-- Panneau simple, sans recyclage des lignes : avec le panneau par défaut, sélectionner
+                             une carte tout juste insérée en tête faisait afficher deux fois la nouvelle carte. -->
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.Styles>
+                            <!-- Chaque ligne occupe toute la largeur : prix et bouton de suppression restent alignés à droite -->
+                            <Style Selector="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            </Style>
+                        </ListBox.Styles>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ArticleViewModel">
+                                <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
+                                    <TextBlock Text="{Binding Resume}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="1" Text="{Binding PrixAffiche}" Margin="8,0,0,0" />
+                                    <TextBlock Grid.Row="1" Text="{Binding SousTitre}" Classes="aide" TextWrapping="NoWrap"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0">
+                                        <TextBlock Text="à vérifier" FontSize="12" Foreground="{DynamicResource PinceauAvertissement}" IsVisible="{Binding EstASurveiller}" />
+                                        <TextBlock Text="exportée" FontSize="12" Foreground="{DynamicResource PinceauSucces}" IsVisible="{Binding EstExportee}" />
+                                    </StackPanel>
+
+                                    <!-- Suppression de cette carte, sans avoir à la sélectionner ; la confirmation évite un clic malheureux -->
+                                    <Button Grid.Column="2" Grid.RowSpan="2" Content="✕" Padding="8,4" Margin="8,0,0,0"
+                                            VerticalAlignment="Center" Background="Transparent"
+                                            ToolTip.Tip="Supprimer cette carte">
+                                        <Button.Flyout>
+                                            <Flyout Placement="Right">
+                                                <StackPanel Spacing="8" MaxWidth="260">
+                                                    <TextBlock Text="Supprimer définitivement cette carte, ses cotes et ses photos ?" TextWrapping="Wrap" />
+                                                    <Button Content="Supprimer" Classes="accent" HorizontalAlignment="Right"
+                                                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SupprimerCarteCommand}"
+                                                            CommandParameter="{Binding}" />
+                                                </StackPanel>
+                                            </Flyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- Réglages : remplacent le détail de la carte tant qu'ils sont ouverts -->
+            <views:ReglagesView Grid.Column="1" DataContext="{Binding PanneauReglages}"
+                                IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).PanneauReglages, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+            <!-- Détail de la carte sélectionnée -->
+            <Panel Grid.Column="1" IsVisible="{Binding PanneauReglages, Converter={x:Static ObjectConverters.IsNull}}">
+            <TextBlock Text="Sélectionnez une carte ou créez-en une." HorizontalAlignment="Center"
+                       VerticalAlignment="Center" Opacity="0.6"
+                       IsVisible="{Binding Selection, Converter={x:Static ObjectConverters.IsNull}}" />
+
+            <ScrollViewer IsVisible="{Binding Selection, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <StackPanel Margin="24,8,24,24" MaxWidth="900" HorizontalAlignment="Left">
+
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,10,0,0">
+                        <TextBlock Text="Rangée dans" VerticalAlignment="Center" Opacity="0.7" />
+                        <ComboBox ItemsSource="{Binding DossiersDeRangement}" SelectedItem="{Binding DossierDeLaCarte}" Width="260">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DossierViewModel">
+                                    <TextBlock Text="{Binding Nom}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <CheckBox Content="Produit neuf scellé" IsChecked="{Binding Selection.EstScelle}" Margin="16,0,0,0" IsVisible="{Binding !Selection.EstPiece}"
+                                  ToolTip.Tip="Booster, display, Elite Trainer Box, coffret… : cherché dans le catalogue des produits scellés, sans état ni gradation" />
+                    </StackPanel>
+
+                    <!-- Ce que le traitement par lot n'a pas pu trancher seul -->
+                    <Border Margin="0,12,0,0" Padding="12,10" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource PinceauAvertissement}"
+                            IsVisible="{Binding Selection.Remarque, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="J'ai vérifié" Margin="12,0,0,0" VerticalAlignment="Center"
+                                    Command="{Binding MarquerVerifieeCommand}" />
+                            <TextBlock Text="{Binding Selection.Remarque}" TextWrapping="Wrap" Foreground="{DynamicResource PinceauAvertissement}"
+                                       VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Classes="section" Text="{Binding Selection.TitreIdentification}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+                        <StackPanel Spacing="8">
+                            <!-- Recherche dans le catalogue : absente pour les types de carte qui n'en ont pas -->
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding RechercheDisponible}">
+                                <TextBox Text="{Binding TexteRecherche}" PlaceholderText="{Binding Selection.IndicationRecherche}">
+                                    <TextBox.KeyBindings>
+                                        <KeyBinding Gesture="Enter" Command="{Binding RechercherCommand}" />
+                                    </TextBox.KeyBindings>
+                                </TextBox>
+                                <Button Grid.Column="1" Content="Rechercher" Command="{Binding RechercherCommand}"
+                                        IsEnabled="{Binding !EstOccupe}" />
+                            </Grid>
+                            <TextBlock Classes="aide" Text="{Binding AideRecherche}" />
+                            <ListBox ItemsSource="{Binding Resultats}" SelectedItem="{Binding ResultatChoisi}" Height="150"
+                                     IsVisible="{Binding Resultats.Count}">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="catalogue:ResultatRecherche">
+                                        <TextBlock Text="{Binding Affichage}" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <Button Content="{Binding Selection.BoutonUtiliser}" Classes="accent" Command="{Binding UtiliserCarteCommand}"
+                                    IsVisible="{Binding Resultats.Count}" IsEnabled="{Binding !EstOccupe}" />
+
+                            <Grid ColumnDefinitions="2*,*,2*" ColumnSpacing="8" Margin="0,8,0,0">
+                                <StackPanel>
+                                    <TextBlock Classes="etiquette" Text="Nom" />
+                                    <TextBox Text="{Binding Selection.Nom}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Classes="etiquette" Text="{Binding Selection.LibelleNumero}" />
+                                    <TextBox Text="{Binding Selection.Numero}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Classes="etiquette" Text="{Binding Selection.LibelleExtension}" />
+                                    <TextBox Text="{Binding Selection.Extension}" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,2*,2*" ColumnSpacing="8" IsVisible="{Binding !Selection.EstScelle}">
+                                <StackPanel IsVisible="{Binding !Selection.EstPiece}">
+                                    <TextBlock Classes="etiquette" Text="Numérotation" />
+                                    <TextBox Text="{Binding Selection.Numerotation}" PlaceholderText="ex. 040/100" />
+                                </StackPanel>
+                                <!-- Sans catalogue (Topps) : le parallèle se saisit ou se lit ; avec catalogue, c'est le choix de version plus bas -->
+                                <StackPanel Grid.Column="{Binding Selection.ColonneParallele, FallbackValue=1}" IsVisible="{Binding !RechercheDisponible}">
+                                    <TextBlock Classes="etiquette" Text="{Binding Selection.LibelleParallele}" />
+                                    <TextBox Text="{Binding Selection.Version}" PlaceholderText="{Binding Selection.IndicationParallele}" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Image du catalogue : aucune pour les produits scellés (Cardmarket n'en fournit pas) -->
+                        <Border Grid.Column="1" Width="220" Height="300" CornerRadius="8" Background="#11808080">
+                            <Border.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="RechercheDisponible" />
+                                    <Binding Path="!Selection.EstScelle" FallbackValue="True" />
+                                </MultiBinding>
+                            </Border.IsVisible>
+                            <Panel>
+                                <TextBlock Text="Image du catalogue" Classes="aide" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           IsVisible="{Binding ImageReference, Converter={x:Static ObjectConverters.IsNull}}" />
+                                <Image Source="{Binding ImageReference}" Stretch="Uniform" Margin="6" />
+                            </Panel>
+                        </Border>
+                    </Grid>
+
+                    <TextBlock Classes="section" Text="{Binding Selection.TitrePhotos}" />
+                    <TextBlock Classes="aide" Margin="0,0,0,8"
+                               Text="{Binding Selection.AidePhotos}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <StackPanel Spacing="8" VerticalAlignment="Top">
+                            <Button Content="Ajouter des photos" Command="{Binding AjouterPhotosCommand}" HorizontalAlignment="Stretch"
+                                    IsEnabled="{Binding !EstOccupe}" />
+                            <Button Content="Reconnaître avec l'IA" Classes="accent" Command="{Binding ReconnaitreCommand}"
+                                    IsVisible="{Binding Selection.Photos.Count}" IsEnabled="{Binding !EstOccupe}" />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Selection.Photos}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="sys:String">
+                                    <Panel Margin="0,0,8,8">
+                                        <Border CornerRadius="6" ClipToBounds="True">
+                                            <Image Height="150" Stretch="Uniform"
+                                                   Source="{Binding Converter={x:Static services:ConvertisseurVignette.Instance}}" />
+                                        </Border>
+                                        <!-- Retire cette photo de la carte, pour la remplacer par une autre -->
+                                        <Button Content="✕" Padding="7,3" Margin="4" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                ToolTip.Tip="Retirer cette photo"
+                                                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RetirerPhotoCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </Panel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Affiché seulement quand le même numéro existe sous plusieurs illustrations -->
+                    <StackPanel IsVisible="{Binding Selection.APlusieursVersions}">
+                        <TextBlock Classes="section" Text="Version de votre carte" />
+                        <TextBlock Classes="aide" Margin="0,0,0,8"
+                                   Text="Ce numéro existe sous plusieurs versions, de la plus chère à la moins chère. La plus chère est présélectionnée : cliquez sur une autre si ce n'est pas la vôtre, l'image, la série, les cotes retenues et l'annonce suivent. Si les lignes Cardmarket ne portent pas de nom de version, cochez vous-même celle dont le prix correspond." />
+                        <ListBox ItemsSource="{Binding Selection.Versions}" SelectedItem="{Binding Selection.VersionChoisie}"
+                                 Background="Transparent">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:VersionViewModel">
+                                    <StackPanel Width="150" Spacing="4">
+                                        <Border Height="200" CornerRadius="6" Background="#11808080">
+                                            <Image Source="{Binding Image}" Stretch="Uniform" />
+                                        </Border>
+                                        <TextBlock Text="{Binding Libelle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Prix}" Classes="aide" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <Button Content="Trouver ma version avec l'IA" Margin="0,8,0,0" Command="{Binding TrouverVersionCommand}"
+                                IsVisible="{Binding Selection.Photos.Count}" IsEnabled="{Binding !EstOccupe}" />
+                    </StackPanel>
+
+                    <TextBlock Classes="section" Text="{Binding Selection.TitreEtat}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <StackPanel>
+                            <TextBlock Classes="etiquette" Text="Quantité" />
+                            <NumericUpDown Value="{Binding Selection.Quantite}" Minimum="1" Maximum="9999" Increment="1"
+                                           FormatString="0" Width="120" />
+                        </StackPanel>
+                        <!-- Produit scellé : neuf par définition, ni état ni gradation -->
+                        <StackPanel IsVisible="{Binding Selection.EstScelle}">
+                            <TextBlock Classes="etiquette" Text="État" />
+                            <TextBlock Text="Neuf scellé" VerticalAlignment="Center" Margin="0,7,0,0" />
+                        </StackPanel>
+                        <!-- Proposée quand le catalogue cote séparément la première édition (cartes Wizards) -->
+                        <StackPanel IsVisible="{Binding Selection.ProposeEditions}">
+                            <TextBlock Classes="etiquette" Text="Édition" />
+                            <CheckBox Content="1ère édition" IsChecked="{Binding Selection.PremiereEdition}" Margin="0,4,0,0"
+                                      ToolTip.Tip="Tampon « Édition 1 » (ou « 1st Edition ») à gauche sous l'illustration. Change la cote retenue et l'annonce." />
+                        </StackPanel>
+                        <!-- Champs propres aux cartes : absents pour un produit scellé -->
+                        <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding !Selection.EstScelle}">
+                            <StackPanel>
+                                <TextBlock Classes="etiquette" Text="Gradation" />
+                                <ComboBox ItemsSource="{Binding Selection.ChoixGradations}" SelectedItem="{Binding Selection.ChoixGradation}" Width="170" />
+                            </StackPanel>
+                            <!-- Carte gradée : la note remplace l'état -->
+                            <StackPanel IsVisible="{Binding Selection.EstGradee}">
+                                <TextBlock Classes="etiquette" Text="Note" />
+                                <TextBox Text="{Binding Selection.NoteGradation}" Width="90" PlaceholderText="{Binding Selection.IndicationNote}" />
+                            </StackPanel>
+                            <StackPanel IsVisible="{Binding Selection.EstGradee}">
+                                <TextBlock Classes="etiquette" Text="N° de certificat" />
+                                <TextBox Text="{Binding Selection.NumeroCertification}" Width="170" />
+                            </StackPanel>
+                            <StackPanel IsVisible="{Binding !Selection.EstGradee}">
+                                <TextBlock Classes="etiquette" Text="État" />
+                                <ComboBox ItemsSource="{Binding Etats}" SelectedItem="{Binding Selection.Etat}" Width="240"
+                                          IsVisible="{Binding !Selection.EstPiece}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Converter={x:Static services:ConvertisseurLibelle.Instance}}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <!-- Pièce : mêmes valeurs, échelle numismatique française (FDC… B) -->
+                                <ComboBox x:Name="EtatPiece" ItemsSource="{Binding Etats}" SelectedItem="{Binding Selection.Etat}" Width="240"
+                                          IsVisible="{Binding Selection.EstPiece, FallbackValue=False}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Converter={x:Static services:ConvertisseurEtatPiece.Instance}}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding !Selection.EstPiece}">
+                            <TextBlock Classes="etiquette" Text="Langue" />
+                            <ComboBox ItemsSource="{Binding Langues}" SelectedItem="{Binding Selection.Langue}" Width="180" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Absent pour les types de carte sans cote en ligne, tant qu'aucun prix eBay n'a été relevé -->
+                    <StackPanel IsVisible="{Binding CotesVisibles}">
+                    <TextBlock Classes="section" Text="4. Cotes relevées" />
+                    <TextBlock Classes="aide" Margin="0,0,0,8"
+                               Text="Cochez les lignes qui correspondent à votre version de la carte : seules les cotes cochées entrent dans le prix conseillé." />
+                    <Grid ColumnDefinitions="40,110,*,110,110,100" Margin="0,0,0,4">
+                        <TextBlock Grid.Column="1" Classes="etiquette" Text="Source" />
+                        <TextBlock Grid.Column="2" Classes="etiquette" Text="Version" />
+                        <TextBlock Grid.Column="3" Classes="etiquette" Text="Prix de marché" TextAlignment="Right" />
+                        <TextBlock Grid.Column="4" Classes="etiquette" Text="Prix le plus bas" TextAlignment="Right" />
+                        <TextBlock Grid.Column="5" Classes="etiquette" Text="Relevé le" TextAlignment="Right" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Selection.Cotes}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CoteViewModel">
+                                <Grid ColumnDefinitions="40,110,*,110,110,100" MinHeight="34">
+                                    <CheckBox IsChecked="{Binding Retenue}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Source}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Libelle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="3" Text="{Binding PrixMarche}" VerticalAlignment="Center" TextAlignment="Right" />
+                                    <TextBlock Grid.Column="4" Text="{Binding PrixBas}" VerticalAlignment="Center" TextAlignment="Right" />
+                                    <TextBlock Grid.Column="5" Text="{Binding MiseAJour}" VerticalAlignment="Center" TextAlignment="Right" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="aide" Text="Aucune cote pour l'instant : identifiez la carte à l'étape 1."
+                               IsVisible="{Binding !Selection.Cotes.Count}" />
+                    <Button Content="Actualiser les cotes" Margin="0,8,0,0" Command="{Binding ActualiserCotesCommand}"
+                            IsVisible="{Binding Selection.Cotes.Count}" IsEnabled="{Binding !EstOccupe}" />
+                    </StackPanel>
+
+                    <TextBlock Classes="section" Text="5. Prix" />
+                    <StackPanel Orientation="Horizontal" Spacing="24">
+                        <StackPanel>
+                            <TextBlock Classes="etiquette" Text="Prix conseillé" />
+                            <TextBlock Text="{Binding Selection.PrixConseilleAffiche}" FontSize="26" FontWeight="SemiBold"
+                                       IsVisible="{Binding Selection.PrixConseille, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Text="Aucun pour l'instant" Opacity="0.7" Margin="0,8,0,0"
+                                       IsVisible="{Binding Selection.PrixConseille, Converter={x:Static ObjectConverters.IsNull}}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Classes="etiquette" Text="Prix retenu (€)" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <NumericUpDown Value="{Binding Selection.PrixRetenu}" Minimum="0" Maximum="100000" Increment="0.5"
+                                               FormatString="0.00" Width="170" PlaceholderText="conseillé" />
+                                <Button Content="Reprendre le prix conseillé" Command="{Binding ReprendrePrixConseilleCommand}" />
+                                <Button Content="Relever les prix eBay" Command="{Binding ReleverEbayCommand}"
+                                        IsEnabled="{Binding !EstOccupe}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Selection.AvertissementLangue}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource PinceauAvertissement}"
+                               IsVisible="{Binding Selection.AvertissementLangue, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Text="{Binding Selection.Explication}" Classes="aide" Margin="0,8,0,0"
+                               IsVisible="{Binding !Selection.AVerifier}" />
+                    <TextBlock Text="{Binding Selection.Explication}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource PinceauAvertissement}"
+                               IsVisible="{Binding Selection.AVerifier}" />
+
+                    <TextBlock Classes="section" Text="6. Annonce" />
+                    <TextBlock Classes="etiquette" Text="Titre" />
+                    <TextBox Text="{Binding Selection.Titre}" MaxLength="80" />
+                    <TextBlock Classes="aide" Text="{Binding Selection.LongueurTitre}" Margin="0,4,0,8" />
+                    <TextBlock Classes="etiquette" Text="Description" />
+                    <TextBox Text="{Binding Selection.Description}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="170" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                        <Button Content="Régénérer le texte" Command="{Binding RegenererAnnonceCommand}" />
+                        <Button Content="Préparer pour Vinted" Command="{Binding PreparerVintedCommand}"
+                                IsEnabled="{Binding !EstOccupe}" />
+                        <Button Content="Aperçu eBay" Command="{Binding ApercuEbayCommand}" IsEnabled="{Binding !EstOccupe}"
+                                ToolTip.Tip="Ouvre dans le navigateur la description telle qu'elle partira vers eBay, avec le modèle HTML des Réglages." />
+                    </StackPanel>
+
+                    <!-- Catégorie eBay de cet article, cherchée parmi toutes celles d'eBay France ; à défaut, celle des Réglages -->
+                    <TextBlock Classes="etiquette" Text="Catégorie eBay" Margin="0,14,0,4" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock x:Name="CategorieEbay" Text="{Binding Selection.CategorieEbayAffichee}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="560" />
+                        <Button Content="Revenir à la catégorie par défaut" Command="{Binding RetirerCategorieCommand}"
+                                IsVisible="{Binding Selection.ACategorieEbay}" />
+                    </StackPanel>
+                    <Grid ColumnDefinitions="360,Auto" ColumnSpacing="8" HorizontalAlignment="Left" Margin="0,6,0,0">
+                        <TextBox Text="{Binding RechercheCategorie}" PlaceholderText="Chercher : pièces euro France, booster Pokémon…">
+                            <TextBox.KeyBindings>
+                                <KeyBinding Gesture="Enter" Command="{Binding ChercherCategorieCommand}" />
+                            </TextBox.KeyBindings>
+                        </TextBox>
+                        <Button Grid.Column="1" Content="Chercher une catégorie" Command="{Binding ChercherCategorieCommand}"
+                                IsEnabled="{Binding !EstOccupe}" />
+                    </Grid>
+                    <ScrollViewer MaxHeight="210" Margin="0,6,0,0" IsVisible="{Binding CategoriesProposees.Count}">
+                        <ItemsControl x:Name="CategoriesProposees" ItemsSource="{Binding CategoriesProposees}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="ebay:CategorieTrouvee">
+                                    <Button Content="{Binding Affichage}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                            Background="Transparent" Padding="8,4"
+                                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ChoisirCategorieCommand}"
+                                            CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Mise en vente directe : demande le compte eBay connecté et les règles de vente choisies dans les Réglages -->
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
+                        <Button Content="Vérifier sur eBay" Command="{Binding VerifierEbayCommand}" IsEnabled="{Binding !EstOccupe}"
+                                ToolTip.Tip="Envoie les photos et l'annonce à eBay pour contrôle, sans rien mettre en vente : eBay dit ce qu'il refuserait, et ses frais." />
+                        <Button Content="Mettre en vente sur eBay" Classes="accent" IsEnabled="{Binding !EstOccupe}"
+                                ToolTip.Tip="Crée l'annonce sur eBay avec les photos de la fiche et vos règles de livraison.">
+                            <Button.Flyout>
+                                <Flyout Placement="Top">
+                                    <StackPanel Spacing="8" MaxWidth="300">
+                                        <TextBlock Text="Mettre cette carte en vente sur eBay maintenant ? L'annonce sera visible des acheteurs aussitôt." TextWrapping="Wrap" />
+                                        <Button Content="Mettre en vente" Classes="accent" HorizontalAlignment="Right"
+                                                Command="{Binding PublierEbayCommand}" />
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                    </StackPanel>
+
+                    <CheckBox Content="Déjà exportée vers eBay" IsChecked="{Binding Selection.EstExportee}" Margin="0,20,0,0" />
+                    <TextBlock Text="{Binding Selection.AvisExport}" TextWrapping="Wrap" Foreground="{DynamicResource PinceauAvertissement}"
+                               Margin="0,0,0,4"
+                               IsVisible="{Binding Selection.AvisExport, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Classes="aide"
+                               Text="Tout est enregistré automatiquement. L'export eBay prend les cartes qui ont un titre et un prix et ne l'ont pas encore été ; décochez la case pour remettre cette carte dans le prochain export." />
+                </StackPanel>
+            </ScrollViewer>
+            </Panel>
+        </Grid>
+    </DockPanel>
+    </Panel>
+</Window>

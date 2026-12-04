@@ -1,0 +1,267 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FlashCote.Bureau.ViewModels"
+             x:Class="FlashCote.Bureau.Views.ReglagesView"
+             x:DataType="vm:ReglagesViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,22,0,8" />
+        </Style>
+        <Style Selector="TextBlock.etiquette">
+            <Setter Property="Opacity" Value="0.7" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <Style Selector="TextBlock.aide">
+            <Setter Property="Opacity" Value="0.7" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="NumericUpDown">
+            <Setter Property="Width" Value="170" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+        <!-- Actions toujours visibles, quel que soit le défilement -->
+        <Border DockPanel.Dock="Bottom" Padding="24,12" BorderThickness="0,1,0,0" BorderBrush="#33808080">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                    <Button Content="Rétablir les valeurs par défaut" Command="{Binding RetablirDefautsCommand}" />
+                    <Button Content="Annuler" Command="{Binding AnnulerCommand}" />
+                    <Button Content="Enregistrer" Classes="accent" Command="{Binding EnregistrerCommand}" />
+                </StackPanel>
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0"
+                           Foreground="{DynamicResource PinceauAvertissement}" />
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer>
+            <StackPanel Margin="24,8,24,24" MaxWidth="900" HorizontalAlignment="Left">
+                <TextBlock Text="Réglages" FontSize="22" FontWeight="SemiBold" Margin="0,8,0,0" />
+
+                <TextBlock Classes="section" Text="Compte Claude utilisé par l'IA" />
+                <TextBlock Classes="aide" Margin="0,0,0,8"
+                           Text="La reconnaissance des photos passe par Claude Code. Vos identifiants sont saisis dans votre navigateur et conservés par Claude Code : cette application ne les voit pas." />
+                <RadioButton GroupName="compte" Content="Le compte de Claude Code sur ce poste"
+                             IsChecked="{Binding !CompteDedie, Mode=OneWay}" />
+                <RadioButton GroupName="compte" Content="Un compte réservé à cet outil (par exemple votre compte personnel)"
+                             IsChecked="{Binding CompteDedie}" />
+                <Border Padding="12" Margin="0,10,0,0" CornerRadius="6" Background="#11808080">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="{Binding EtatCompte}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Se connecter ou changer de compte" Command="{Binding SeConnecterCommand}" />
+                            <Button Content="Vérifier le compte" Command="{Binding VerifierCompteCommand}" />
+                        </StackPanel>
+                        <TextBlock Classes="aide"
+                                   Text="La connexion s'ouvre dans votre navigateur. S'il est déjà connecté à un autre compte sur claude.ai, déconnectez-vous d'abord ou utilisez une fenêtre de navigation privée." />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Classes="section" Text="Compte eBay" />
+                <StackPanel DataContext="{Binding Ebay}" x:DataType="vm:CompteEbayViewModel" Spacing="8">
+                    <TextBlock Classes="aide"
+                               Text="Pour publier depuis l'application, eBay demande les clés d'une application créée sur son portail développeur (developer.ebay.com), puis votre autorisation. Votre mot de passe eBay n'est jamais saisi ici. Les clés sont enregistrées sur ce poste dès que vous les testez ou que vous vous connectez ; la clé secrète est chiffrée par Windows." />
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <RadioButton GroupName="ebay" Content="Bac à sable (essais, rien n'est mis en vente)" IsChecked="{Binding BacASable}" />
+                        <RadioButton GroupName="ebay" Content="Production (votre vrai compte)" IsChecked="{Binding !BacASable, Mode=OneWay}" />
+                    </StackPanel>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="16" RowDefinitions="Auto,Auto" RowSpacing="8">
+                        <StackPanel>
+                            <TextBlock Classes="etiquette" Text="Identifiant de l'application (App ID / Client ID)" />
+                            <TextBox Text="{Binding IdentifiantApplication}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Classes="etiquette" Text="Clé secrète (Cert ID / Client Secret)" />
+                            <TextBox Text="{Binding Secret}" PasswordChar="•" />
+                            <TextBlock Classes="aide" Text="{Binding AideSecret}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1">
+                            <TextBlock Classes="etiquette" Text="Nom de redirection (RuName)" />
+                            <TextBox Text="{Binding NomRedirection}" />
+                        </StackPanel>
+                    </Grid>
+                    <Border Padding="12" CornerRadius="6" Background="#11808080">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="{Binding Etat}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="Tester les clés" Command="{Binding TesterClesCommand}" IsEnabled="{Binding !EstOccupe}" />
+                                <Button Content="Se connecter à eBay" Classes="accent" Command="{Binding SeConnecterCommand}"
+                                        IsEnabled="{Binding !EstOccupe}" />
+                                <Button Content="Se déconnecter" Command="{Binding SeDeconnecterCommand}" IsVisible="{Binding Connecte}" />
+                            </StackPanel>
+                            <TextBlock Classes="aide"
+                                       Text="Après avoir accepté sur eBay, copiez l'adresse complète de la page qui s'affiche (dans la barre d'adresse du navigateur) et collez-la ici dans les minutes qui suivent." />
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <TextBox Text="{Binding AdresseRetour}" PlaceholderText="Adresse de la page de retour d'eBay" />
+                                <Button Grid.Column="1" Content="Terminer la connexion" Command="{Binding TerminerConnexionCommand}"
+                                        IsEnabled="{Binding !EstOccupe}" />
+                            </Grid>
+                            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Foreground="{DynamicResource PinceauAvertissement}"
+                                       IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Règles de vente du compte : la livraison, les retours et le paiement des annonces mises en vente depuis l'application -->
+                    <TextBlock Classes="etiquette" Text="Livraison, retours et paiement des annonces mises en vente depuis l'application" Margin="0,8,0,0" />
+                    <Button Content="Lire mes règles de vente" Command="{Binding LireReglesCommand}" IsEnabled="{Binding !EstOccupe}" />
+                    <WrapPanel>
+                        <StackPanel Margin="0,0,24,10">
+                            <TextBlock Classes="etiquette" Text="Livraison" />
+                            <ComboBox x:Name="ChoixLivraison" ItemsSource="{Binding ReglesLivraison}" SelectedItem="{Binding RegleLivraison}"
+                                      DisplayMemberBinding="{Binding Nom}" Width="260" PlaceholderText="à lire sur eBay" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,24,10">
+                            <TextBlock Classes="etiquette" Text="Retours" />
+                            <ComboBox ItemsSource="{Binding ReglesRetours}" SelectedItem="{Binding RegleRetours}"
+                                      DisplayMemberBinding="{Binding Nom}" Width="260" PlaceholderText="à lire sur eBay" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,24,10">
+                            <TextBlock Classes="etiquette" Text="Paiement" />
+                            <ComboBox ItemsSource="{Binding ReglesPaiement}" SelectedItem="{Binding ReglePaiement}"
+                                      DisplayMemberBinding="{Binding Nom}" Width="260" PlaceholderText="à lire sur eBay" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <TextBlock Classes="aide"
+                               Text="Ce sont les règles de vente enregistrées dans votre compte eBay (tarifs et modes de livraison, délai d'expédition, retours). Elles se créent et se modifient dans eBay ; l'application les lit une fois le compte connecté et applique celles choisies ici. Le choix est enregistré aussitôt." />
+                </StackPanel>
+
+                <TextBlock Classes="section" Text="Reconnaissance par l'IA" />
+                <StackPanel Orientation="Horizontal" Spacing="24">
+                    <StackPanel>
+                        <TextBlock Classes="etiquette" Text="Modèle" />
+                        <ComboBox ItemsSource="{Binding Modeles}" SelectedItem="{Binding Modele}" Width="340">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ChoixModele">
+                                    <TextBlock Text="{Binding Libelle}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="etiquette" Text="Délai maximal (secondes)" />
+                        <NumericUpDown Value="{Binding DelaiSecondes}" Minimum="20" Maximum="230" Increment="10" FormatString="0" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="etiquette" Text="Seuil de doute (%)" />
+                        <NumericUpDown Value="{Binding ConfianceMinimalePourcent}" Minimum="0" Maximum="100" Increment="5" FormatString="0" />
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock Classes="aide" Margin="0,6,0,0"
+                           Text="Sous le seuil de doute, l'application prévient que l'IA hésite sur la carte lue." />
+
+                <TextBlock Classes="section" Text="Poids des sources dans le prix conseillé" />
+                <StackPanel Orientation="Horizontal" Spacing="24">
+                    <StackPanel>
+                        <TextBlock Classes="etiquette" Text="Cardmarket (marché européen)" />
+                        <NumericUpDown Value="{Binding PoidsCardmarket}" Minimum="0" Maximum="1" Increment="0.1" FormatString="0.00" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="etiquette" Text="TCGplayer (marché américain)" />
+                        <NumericUpDown Value="{Binding PoidsTcgplayer}" Minimum="0" Maximum="1" Increment="0.1" FormatString="0.00" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="etiquette" Text="eBay (annonces en cours)" />
+                        <NumericUpDown Value="{Binding PoidsEbay}" Minimum="0" Maximum="1" Increment="0.1" FormatString="0.00" />
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock Classes="aide" Margin="0,6,0,0"
+                           Text="Seul le rapport entre les poids compte : 0,7 et 0,3 donnent le même prix que 7 et 3. Un poids à zéro écarte la source, sauf si elle est la seule disponible. eBay donne des prix demandés, en général plus hauts que les prix de vente." />
+
+                <TextBlock Classes="section" Text="Part de la cote conservée selon l'état" />
+                <WrapPanel>
+                    <StackPanel Margin="0,0,24,10">
+                        <TextBlock Classes="etiquette" Text="Neuf (Mint)" />
+                        <NumericUpDown Value="{Binding CoefficientNeuf}" Minimum="0" Maximum="2" Increment="0.05" FormatString="0.00" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,24,10">
+                        <TextBlock Classes="etiquette" Text="Quasi neuf (Near Mint)" />
+                        <NumericUpDown Value="{Binding CoefficientQuasiNeuf}" Minimum="0" Maximum="2" Increment="0.05" FormatString="0.00" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,24,10">
+                        <TextBlock Classes="etiquette" Text="Excellent" />
+                        <NumericUpDown Value="{Binding CoefficientExcellent}" Minimum="0" Maximum="2" Increment="0.05" FormatString="0.00" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,24,10">
+                        <TextBlock Classes="etiquette" Text="Bon" />
+                        <NumericUpDown Value="{Binding CoefficientBon}" Minimum="0" Maximum="2" Increment="0.05" FormatString="0.00" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,24,10">
+                        <TextBlock Classes="etiquette" Text="Joué" />
+                        <NumericUpDown Value="{Binding CoefficientJoue}" Minimum="0" Maximum="2" Increment="0.05" FormatString="0.00" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,24,10">
+                        <TextBlock Classes="etiquette" Text="Abîmé" />
+                        <NumericUpDown Value="{Binding CoefficientAbime}" Minimum="0" Maximum="2" Increment="0.05" FormatString="0.00" />
+                    </StackPanel>
+                </WrapPanel>
+                <TextBlock Classes="aide" Text="Les cotes sont données pour une carte quasi neuve : 0,80 signifie que la carte est proposée à 80 % de la cote." />
+
+                <TextBlock Classes="section" Text="Prix" />
+                <WrapPanel>
+                    <StackPanel Margin="0,0,24,10">
+                        <TextBlock Classes="etiquette" Text="Écart entre sources à signaler (%)" />
+                        <NumericUpDown Value="{Binding EcartMaxPourcent}" Minimum="0" Maximum="1000" Increment="5" FormatString="0" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,24,10">
+                        <TextBlock Classes="etiquette" Text="Prix minimum (€)" />
+                        <NumericUpDown Value="{Binding PrixMinimum}" Minimum="0" Maximum="1000" Increment="0.5" FormatString="0.00" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,24,10">
+                        <TextBlock Classes="etiquette" Text="Taux dollar → euro de secours" />
+                        <NumericUpDown Value="{Binding TauxUsdEurSecours}" Minimum="0" Maximum="5" Increment="0.01" FormatString="0.0000" />
+                    </StackPanel>
+                </WrapPanel>
+                <TextBlock Classes="aide" Text="Le taux de secours ne sert que si le taux du jour ne peut pas être récupéré." />
+
+                <TextBlock Classes="section" Text="Catégorie eBay par défaut" />
+                <TextBlock Classes="aide" Margin="0,0,0,8"
+                           Text="La catégorie eBay se choisit dans la fiche de chaque article, parmi toutes celles d'eBay France. Celle d'ici sert aux cartes et aux produits scellés dont la fiche n'en désigne pas. Une pièce de monnaie doit toujours avoir la sienne : la catégorie par défaut est une catégorie de cartes." />
+                <TextBlock Classes="etiquette" Text="Identifiant de la catégorie par défaut" />
+                <TextBox x:Name="CategorieParDefaut" Text="{Binding CategorieEbay}" Width="170" HorizontalAlignment="Left" />
+                <TextBlock Classes="etiquette" Text="Chercher parmi les catégories d'eBay" Margin="0,10,0,4" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBox Text="{Binding RechercheCategorie}" Width="430" PlaceholderText="cartes à l'unité, pièces euro…" />
+                    <Button Content="Chercher" Command="{Binding ChercherCategorieCommand}" IsEnabled="{Binding !RechercheCategorieEnCours}" />
+                    <Button Content="Mettre à jour la liste des catégories" Command="{Binding MettreAJourCategoriesCommand}"
+                            IsEnabled="{Binding !RechercheCategorieEnCours}" />
+                </StackPanel>
+                <ListBox x:Name="CategoriesTrouvees" ItemsSource="{Binding CategoriesTrouvees}" SelectedItem="{Binding CategorieChoisie}"
+                         DisplayMemberBinding="{Binding Affichage}" MaxHeight="220" Margin="0,8,0,0"
+                         IsVisible="{Binding CategoriesTrouvees.Count}" />
+                <TextBlock Text="{Binding MessageCategories}" TextWrapping="Wrap" Margin="0,6,0,0"
+                           IsVisible="{Binding MessageCategories, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Classes="aide" Margin="0,6,0,0"
+                           Text="La liste complète des catégories est téléchargée depuis eBay à la première recherche, avec les clés de la rubrique « Compte eBay », puis gardée sur ce poste. « Mettre à jour » la télécharge de nouveau." />
+
+                <TextBlock Classes="section" Text="Annonces eBay" />
+                <WrapPanel Orientation="Horizontal">
+                    <StackPanel Margin="0,0,24,10">
+                        <TextBlock Classes="etiquette" Text="Lieu de l'objet" />
+                        <TextBox Text="{Binding LieuEbay}" Width="260" HorizontalAlignment="Left" PlaceholderText="Ville, France" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,24,10">
+                        <TextBlock Classes="etiquette" Text="Délai d'expédition (jours ouvrés)" />
+                        <NumericUpDown Value="{Binding DelaiExpeditionEbay}" Minimum="0" Maximum="30" Increment="1" FormatString="0" />
+                    </StackPanel>
+                    <CheckBox Content="J'accepte les retours" IsChecked="{Binding RetoursEbayAcceptes}" Margin="0,14,24,10" />
+                </WrapPanel>
+                <TextBlock Classes="aide" Text="Ces valeurs sont recopiées dans chaque brouillon exporté vers eBay, avec le jeu, le nom, le numéro, la série, la langue et l'état de la carte. Les photos et la livraison ne passent pas par le fichier : elles se complètent dans eBay." />
+
+                <TextBlock Classes="etiquette" Text="Modèle HTML de la description" Margin="0,14,0,4" />
+                <TextBox Text="{Binding ModeleDescriptionEbay}" AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap"
+                         FontFamily="Consolas,Courier New,monospace" FontSize="12" Height="220" MaxWidth="900"
+                         HorizontalAlignment="Left" MinWidth="700"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                <Button Content="Remettre le modèle par défaut" Margin="0,8,0,8" Command="{Binding RemettreModeleEbayParDefautCommand}" />
+                <TextBlock Classes="aide" Text="La description de chaque annonce eBay est ce modèle, où les champs entre accolades sont remplacés par les valeurs de la carte. Placez {description} là où doit venir la description de l'objet ; le reste (en-tête, conditions de vente, mise en page) est à vous. Modèle vide : la description part en texte simple. Le bouton « Aperçu eBay » d'une fiche montre le résultat dans le navigateur. Champs disponibles :" />
+                <TextBlock Classes="aide" Text="{Binding ChampsModeleEbay}" FontFamily="Consolas,Courier New,monospace" Margin="0,4,0,0" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

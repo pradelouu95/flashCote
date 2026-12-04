@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FlashCote.Bureau.ViewModels"
+             x:Class="FlashCote.Bureau.Views.ConnexionView"
+             x:DataType="vm:ConnexionViewModel">
+
+    <StackPanel Width="380" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+        <Image Source="/Assets/flashcote.png" Width="84" Height="84" HorizontalAlignment="Center" />
+        <TextBlock Text="FlashCote" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center" />
+        <TextBlock Text="Connectez-vous pour utiliser l'application." Opacity="0.7" HorizontalAlignment="Center"
+                   Margin="0,0,0,12" />
+
+        <!-- Saisie : absente quand un compte est connecté mais que son accès a pris fin -->
+        <StackPanel Spacing="10" IsVisible="{Binding !AccesTermine}">
+            <TextBlock Text="Adresse électronique" Opacity="0.7" FontSize="12" />
+            <TextBox Text="{Binding Adresse}" PlaceholderText="vous@exemple.fr" />
+            <TextBlock Text="Mot de passe" Opacity="0.7" FontSize="12" />
+            <TextBox Text="{Binding MotDePasse}" PasswordChar="•" PlaceholderText="10 caractères au moins">
+                <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding SeConnecterCommand}" />
+                </TextBox.KeyBindings>
+            </TextBox>
+            <Button Content="Se connecter" Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Margin="0,8,0,0" Command="{Binding SeConnecterCommand}" IsEnabled="{Binding !EstOccupe}" />
+            <Button Content="Créer un compte" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Command="{Binding CreerCompteCommand}" IsEnabled="{Binding !EstOccupe}" />
+        </StackPanel>
+
+        <StackPanel Spacing="10" IsVisible="{Binding AccesTermine}">
+            <TextBlock Text="{Binding Adresse}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <Button Content="Vérifier de nouveau" Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Command="{Binding VerifierCommand}" IsEnabled="{Binding !EstOccupe}" />
+            <Button Content="Changer de compte" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Command="{Binding ChangerDeCompteCommand}" IsEnabled="{Binding !EstOccupe}" />
+        </StackPanel>
+
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding EstOccupe}" />
+        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Foreground="{DynamicResource PinceauAvertissement}" TextAlignment="Center"
+                   IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </StackPanel>
+</UserControl>

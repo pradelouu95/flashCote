@@ -1,0 +1,92 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:FlashCote.Bureau.ViewModels"
+        x:Class="FlashCote.Bureau.Views.AssistantVintedWindow"
+        x:DataType="vm:AssistantVintedViewModel"
+        Icon="/Assets/flashcote.ico"
+        Width="440" Height="720" MinWidth="380" MinHeight="480"
+        Topmost="True" ShowInTaskbar="False"
+        Title="Préparer pour Vinted">
+
+    <Window.Styles>
+        <Style Selector="TextBlock.etape">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,16,0,6" />
+        </Style>
+        <Style Selector="TextBlock.aide">
+            <Setter Property="Opacity" Value="0.7" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="Border.champ">
+            <Setter Property="Padding" Value="10" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Background" Value="#11808080" />
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Padding="16,10" BorderThickness="0,1,0,0" BorderBrush="#33808080" MinHeight="40">
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontSize="12" />
+        </Border>
+
+        <ScrollViewer>
+            <StackPanel Margin="16,12,16,16">
+                <TextBlock Text="{Binding NomCarte}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Classes="aide" Margin="0,4,0,0"
+                           Text="Cette fenêtre reste au premier plan : gardez-la à côté de Vinted et suivez les étapes. C'est vous qui collez et publiez." />
+
+                <TextBlock Classes="etape" Text="1. Ouvrir la page de vente" />
+                <Button Content="Ouvrir Vinted dans le navigateur" Classes="accent" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" Command="{Binding OuvrirVintedCommand}" />
+
+                <TextBlock Classes="etape" Text="2. Ajouter les photos" />
+                <Button Content="Ouvrir le dossier des photos" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Command="{Binding OuvrirPhotosCommand}" IsEnabled="{Binding APhotos}" />
+                <TextBlock Classes="aide" Margin="0,6,0,0" Text="{Binding ResumePhotos}" />
+
+                <TextBlock Classes="etape" Text="3. Titre" />
+                <Border Classes="champ">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Copier" VerticalAlignment="Top" Margin="10,0,0,0"
+                                Command="{Binding CopierCommand}" CommandParameter="titre" />
+                        <TextBlock Text="{Binding Titre}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+
+                <TextBlock Classes="etape" Text="4. Description" />
+                <Border Classes="champ">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Copier" VerticalAlignment="Top" Margin="10,0,0,0"
+                                Command="{Binding CopierCommand}" CommandParameter="description" />
+                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap" FontSize="12" MaxHeight="130" />
+                    </DockPanel>
+                </Border>
+
+                <TextBlock Classes="etape" Text="5. Catégorie et état, à choisir dans les listes de Vinted" />
+                <Border Classes="champ">
+                    <StackPanel Spacing="4">
+                        <TextBlock TextWrapping="Wrap">
+                            <Run Text="Catégorie : " /><Run Text="{Binding Categorie}" FontWeight="SemiBold" />
+                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap">
+                            <Run Text="État : " /><Run Text="{Binding Etat}" FontWeight="SemiBold" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Classes="etape" Text="6. Prix" />
+                <Border Classes="champ">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Copier" VerticalAlignment="Center" Margin="10,0,0,0"
+                                Command="{Binding CopierCommand}" CommandParameter="prix" />
+                        <TextBlock Text="{Binding PrixAffiche}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+
+                <Button Content="Copier toute la fiche d'un bloc" Margin="0,20,0,0" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" Command="{Binding CopierCommand}" CommandParameter="tout" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

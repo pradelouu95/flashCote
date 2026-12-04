@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Propositions de nom et de logo</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: #f3f4f6; color: #1f2937; }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .intro { color: #4b5563; margin: 0 0 28px; line-height: 1.5; }
+  .piste { background: #fff; border-radius: 14px; padding: 22px 24px; margin-bottom: 22px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .piste h2 { margin: 0 0 4px; font-size: 21px; }
+  .piste .idee { color: #4b5563; margin: 0 0 16px; line-height: 1.5; }
+  .rangee { display: flex; gap: 16px; flex-wrap: wrap; }
+  .fond { flex: 1 1 300px; border-radius: 12px; padding: 22px; display: flex; align-items: center; gap: 18px; }
+  .clair { background: #f9fafb; border: 1px solid #e5e7eb; }
+  .sombre { background: #1f2028; color: #f9fafb; }
+  .nom { font-size: 34px; font-weight: 700; letter-spacing: -0.5px; }
+  .nom span { color: #f59e0b; }
+  .slogan { font-size: 13px; opacity: .7; margin-top: 2px; }
+  .tailles { display: flex; align-items: flex-end; gap: 14px; margin-top: 16px; color: #6b7280; font-size: 12px; }
+  .tailles div { text-align: center; }
+  .reco { display: inline-block; background: #4f46e5; color: #fff; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Propositions de nom et de logo</h1>
+  <p class="intro">Quatre pistes. Chaque logo est montré sur fond clair et sur fond sombre, puis en trois tailles :
+  l'icône doit rester lisible en tout petit, dans la barre des tâches. Les couleurs reprennent le violet de l'application,
+  avec une touche d'ambre pour le prix.</p>
+
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <!-- 1. Flashcote : une carte traversée par un éclair -->
+      <symbol id="flashcote" viewBox="0 0 96 96">
+        <rect width="96" height="96" rx="22" fill="#4f46e5"/>
+        <rect x="27" y="17" width="42" height="62" rx="7" fill="#ffffff" transform="rotate(-8 48 48)"/>
+        <path d="M54 22 L34 52 H47 L42 76 L64 43 H50 Z" fill="#f59e0b" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round"/>
+      </symbol>
+
+      <!-- 2. Kartéo : deux cartes en éventail qui dessinent un K -->
+      <symbol id="karteo" viewBox="0 0 96 96">
+        <rect width="96" height="96" rx="22" fill="#4f46e5"/>
+        <rect x="24" y="18" width="14" height="60" rx="4" fill="#ffffff"/>
+        <rect x="38" y="16" width="14" height="40" rx="4" fill="#ffffff" transform="rotate(38 45 48)"/>
+        <rect x="38" y="40" width="14" height="40" rx="4" fill="#f59e0b" transform="rotate(-38 45 48)"/>
+      </symbol>
+
+      <!-- 3. Cartomate : une carte dans un viseur d'appareil photo -->
+      <symbol id="cartomate" viewBox="0 0 96 96">
+        <rect width="96" height="96" rx="22" fill="#4f46e5"/>
+        <g fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 34 V24 a6 6 0 0 1 6 -6 H34"/>
+          <path d="M62 18 H72 a6 6 0 0 1 6 6 V34"/>
+          <path d="M78 62 V72 a6 6 0 0 1 -6 6 H62"/>
+          <path d="M34 78 H24 a6 6 0 0 1 -6 -6 V62"/>
+        </g>
+        <rect x="33" y="27" width="30" height="42" rx="5" fill="#ffffff"/>
+        <path d="M48 37 l3.2 7.6 7.8 3.4 -7.8 3.4 -3.2 7.6 -3.2 -7.6 -7.8 -3.4 7.8 -3.4 z" fill="#f59e0b"/>
+      </symbol>
+
+      <!-- 4. Cotomate : une carte dont le prix monte -->
+      <symbol id="cotomate" viewBox="0 0 96 96">
+        <rect width="96" height="96" rx="22" fill="#4f46e5"/>
+        <rect x="24" y="16" width="48" height="64" rx="8" fill="#ffffff"/>
+        <rect x="33" y="54" width="8" height="16" rx="2" fill="#c7d2fe"/>
+        <rect x="44" y="44" width="8" height="26" rx="2" fill="#818cf8"/>
+        <rect x="55" y="32" width="8" height="38" rx="2" fill="#f59e0b"/>
+        <circle cx="36" cy="29" r="4.5" fill="#4f46e5"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <section class="piste">
+    <h2>1. Flashcote <span class="reco">Ma préférence</span></h2>
+    <p class="idee">« Flash » pour la photo, « cote » pour le prix : le nom dit ce que fait l'outil en deux syllabes.
+    Il ne parle pas de cartes, donc il convient aussi aux pièces et aux produits scellés.</p>
+    <div class="rangee">
+      <div class="fond clair"><svg width="84" height="84"><use href="#flashcote"/></svg>
+        <div><div class="nom">Flash<span>cote</span></div><div class="slogan">Une photo, un prix, une annonce.</div></div></div>
+      <div class="fond sombre"><svg width="84" height="84"><use href="#flashcote"/></svg>
+        <div><div class="nom">Flash<span>cote</span></div><div class="slogan">Une photo, un prix, une annonce.</div></div></div>
+    </div>
+    <div class="tailles">
+      <div><svg width="64" height="64"><use href="#flashcote"/></svg><br>64</div>
+      <div><svg width="32" height="32"><use href="#flashcote"/></svg><br>32</div>
+      <div><svg width="16" height="16"><use href="#flashcote"/></svg><br>16</div>
+    </div>
+  </section>
+
+  <section class="piste">
+    <h2>2. Kartéo</h2>
+    <p class="idee">Court, facile à dire et à retenir, avec un K qui se dessine bien : deux cartes en éventail.
+    Le nom reste centré sur les cartes, ce qui colle moins aux pièces de monnaie.</p>
+    <div class="rangee">
+      <div class="fond clair"><svg width="84" height="84"><use href="#karteo"/></svg>
+        <div><div class="nom">Kart<span>éo</span></div><div class="slogan">Vos cartes, prêtes à vendre.</div></div></div>
+      <div class="fond sombre"><svg width="84" height="84"><use href="#karteo"/></svg>
+        <div><div class="nom">Kart<span>éo</span></div><div class="slogan">Vos cartes, prêtes à vendre.</div></div></div>
+    </div>
+    <div class="tailles">
+      <div><svg width="64" height="64"><use href="#karteo"/></svg><br>64</div>
+      <div><svg width="32" height="32"><use href="#karteo"/></svg><br>32</div>
+      <div><svg width="16" height="16"><use href="#karteo"/></svg><br>16</div>
+    </div>
+  </section>
+
+  <section class="piste">
+    <h2>3. Cartomate</h2>
+    <p class="idee">« Carte » et « automate » : l'outil qui fait le travail à votre place. Le logo montre une carte
+    cadrée par un viseur d'appareil photo, avec l'étincelle de la reconnaissance automatique.</p>
+    <div class="rangee">
+      <div class="fond clair"><svg width="84" height="84"><use href="#cartomate"/></svg>
+        <div><div class="nom">Carto<span>mate</span></div><div class="slogan">Photographiez, c'est en vente.</div></div></div>
+      <div class="fond sombre"><svg width="84" height="84"><use href="#cartomate"/></svg>
+        <div><div class="nom">Carto<span>mate</span></div><div class="slogan">Photographiez, c'est en vente.</div></div></div>
+    </div>
+    <div class="tailles">
+      <div><svg width="64" height="64"><use href="#cartomate"/></svg><br>64</div>
+      <div><svg width="32" height="32"><use href="#cartomate"/></svg><br>32</div>
+      <div><svg width="16" height="16"><use href="#cartomate"/></svg><br>16</div>
+    </div>
+  </section>
+
+  <section class="piste">
+    <h2>4. Cotomate</h2>
+    <p class="idee">Variante centrée sur le prix : « cote » et « automate ». Elle convient à tout objet de collection.
+    Le logo montre une carte dont la valeur monte.</p>
+    <div class="rangee">
+      <div class="fond clair"><svg width="84" height="84"><use href="#cotomate"/></svg>
+        <div><div class="nom">Coto<span>mate</span></div><div class="slogan">Le juste prix, sans chercher.</div></div></div>
+      <div class="fond sombre"><svg width="84" height="84"><use href="#cotomate"/></svg>
+        <div><div class="nom">Coto<span>mate</span></div><div class="slogan">Le juste prix, sans chercher.</div></div></div>
+    </div>
+    <div class="tailles">
+      <div><svg width="64" height="64"><use href="#cotomate"/></svg><br>64</div>
+      <div><svg width="32" height="32"><use href="#cotomate"/></svg><br>32</div>
+      <div><svg width="16" height="16"><use href="#cotomate"/></svg><br>16</div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
