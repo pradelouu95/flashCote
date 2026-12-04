@@ -32,7 +32,13 @@ Statut : À valider
 5. [x] Export CSV et mise en vente directe : catégorie de la fiche ; messages qui renvoient à la
    fiche.
 6. [x] Tests du cœur et parcours dans la fenêtre avec un eBay simulé.
-7. [ ] Essai réel par le propriétaire : première recherche avec ses clés de production.
+7. [x] Essai réel par le propriétaire : première recherche avec ses clés. Le journal du
+   04/12/2026 montre « Catégories eBay téléchargées : 10674 » en 1,3 s, puis des recherches
+   réussies en moins de 30 ms ; la liste gardée sur le poste pèse 1,5 Mo.
+8. [x] Publication : `publication/FlashCote-0.3.0-win-x64` (`FlashCote.exe` 108 Mo, mode d'emploi)
+   et son archive de 45,5 Mo. Exécutable lancé sur le poste : fenêtre « FlashCote » ouverte,
+   chargement réussi, fermeture propre. La base avait été copiée avant
+   (`annonces-avant-0.3.0.db.sauvegarde`), la version ajoutant deux colonnes.
 
 ## Vérification
 
@@ -41,8 +47,7 @@ Statut : À valider
   précédente avait donné 1 échec parmi les tests de la fenêtre, non identifié et non reproduit
   (le test des catégories, relancé seul, passait). Captures `parcours-fiche-categorie-ebay.png` et
   `parcours-reglages-categorie-par-defaut.png` produites ; la première relue. Tests IA non relancés.
-- Bilan : fonctionne contre un eBay simulé. Non éprouvé sur le vrai eBay : le téléchargement de
-  l'arbre des catégories. Les caractéristiques propres aux cartes de sport et aux pièces ne sont
-  toujours pas envoyées. Aucune version republiée.
-- Prochaine action : essai réel de la recherche par le propriétaire ; surveiller l'échec
-  intermittent des tests de la fenêtre s'il revient.
+- Bilan : le téléchargement et la recherche des catégories fonctionnent sur le vrai eBay. Non
+  éprouvé : la mise en vente d'un article dans une catégorie choisie. Les caractéristiques propres
+  aux cartes de sport et aux pièces ne sont toujours pas envoyées. Version 0.3.0 publiée.
+- Prochaine action : surveiller l'échec intermittent des tests de la fenêtre s'il revient.

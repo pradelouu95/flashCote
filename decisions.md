@@ -43,7 +43,8 @@ Décisions durables et pièges résolus, utiles aux tâches suivantes. L'avancem
   d'après la documentation, pas encore éprouvée sur le vrai eBay (04/12/2026).
 - Catégories eBay : choisies dans la fiche de chaque article parmi toutes celles d'eBay France
   (API Taxonomy, liste gardée sur le poste) ; à défaut, la catégorie par défaut des Réglages, sauf
-  pour les pièces. Pas encore éprouvé sur le vrai eBay (04/12/2026).
+  pour les pièces. Téléchargement et recherche éprouvés sur le vrai eBay (04/12/2026).
+- Version 0.3.0 publiée le 04/12/2026 : `FlashCote.exe`, catégorie eBay par article.
 - Compte eBay : autorisation OAuth, secrets chiffrés par Windows hors de `reglages.json`, bac à
   sable par défaut ; connexion non encore éprouvée avec de vraies clés.
 - Cible .NET 10 : épingler les paquets en 10.0.x, le modèle Avalonia vise .NET 11 par défaut.
@@ -670,8 +671,8 @@ Décisions durables et pièges résolus, utiles aux tâches suivantes. L'avancem
   - Abandonné le jour même, à la demande du propriétaire : une catégorie par type d'article dans
     les Réglages (table `CategoriesEbay`) et la recherche par `get_category_suggestions`. L'ancien
     réglage `CategorieEbayPieces` disparaît aussi ; il n'avait jamais été renseigné.
-  - Non éprouvé sur le vrai eBay : le téléchargement de l'arbre (taille, compression, forme exacte
-    de la réponse, écrite d'après la documentation).
+  - Éprouvé sur le vrai eBay le 04/12/2026 par le propriétaire : 10 674 catégories finales
+    téléchargées en 1,3 s, liste de 1,5 Mo sur le poste.
   - Les caractéristiques envoyées (jeu, nom, numéro…) restent celles des cartes de jeu : une
     catégorie de cartes de sport ou de pièces peut en exiger d'autres, qu'eBay nommera au refus.
   - `dotnet-tools.json` est bloqué par Windows sur ce poste (fichier venu d'un autre ordinateur) :
@@ -689,8 +690,7 @@ Décisions durables et pièges résolus, utiles aux tâches suivantes. L'avancem
     (cartes, réglages, secrets et connexions y sont rattachés), la variable `ANNONCES_CAPTURE`,
     les versions déjà publiées (`publication/Flashcote-0.1.0…`, `0.2.0…`) et les anciens plans,
     gardés comme historique.
-  - Le dossier du dépôt, d'abord laissé à `annonces-cartes`, doit devenir `FlashCote` à la demande
-    du propriétaire. Il n'a pas pu être renommé pendant la session de travail, qui le verrouille :
-    à faire à la main, session et Visual Studio fermés.
+  - Le dossier `annonces-cartes` n'existe plus : le propriétaire a déplacé le projet dans un dépôt
+    git, dossier `flashCote`, branche `main` (premier commit le 04/12/2026).
   - Les entrées antérieures de ce fichier ont été réécrites avec le nouveau nom pour que leurs
     chemins restent justes.

@@ -23,10 +23,9 @@ Statut : À valider
 4. [x] Recompiler et relancer les tests après l'étape 3.
 5. [x] Archive `FlashCote.zip` dans le dossier parent du dépôt : sources, documentation et plans,
    sans `bin`, `obj`, `.vs`, `publication`, ni les bases SQLite locales.
-6. [ ] Renommer le dossier du dépôt `annonces-cartes` en `FlashCote` (demande ultérieure du
-   propriétaire, qui revient sur le choix de le laisser tel quel). Tenté le 04/12/2026 : refusé
-   par Windows, le dossier étant utilisé par la session de travail elle-même. À faire à la main,
-   session et Visual Studio fermés.
+6. [x] Dossier du dépôt : le renommage de `annonces-cartes` a été refusé par Windows (dossier
+   utilisé par la session de travail). Le propriétaire a ensuite déplacé le projet dans un dépôt
+   git, dossier `flashCote` ; 254 tests réussis depuis ce nouvel emplacement.
 
 ## Vérification
 

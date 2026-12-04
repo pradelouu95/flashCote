@@ -11,7 +11,7 @@
     <!-- L'exécutable distribué s'appelle FlashCote.exe. -->
     <AssemblyName>FlashCote</AssemblyName>
     <RootNamespace>FlashCote.Bureau</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
